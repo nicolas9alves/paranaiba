@@ -1,0 +1,26 @@
+name: Painel
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 21 * * *" # 18h em Brasília, depois da última atualização do ONS
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: painel
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.publicar.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv run --locked --no-dev python -m paranaiba atualizar
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: publicar
+        uses: actions/deploy-pages@v4

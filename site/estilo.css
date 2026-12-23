@@ -1,0 +1,308 @@
+:root {
+  color-scheme: light dark;
+  --papel: light-dark(#ffffff, #191919);
+  --tinta: light-dark(#191919, #efefef);
+  --tinta-2: light-dark(#5c5c5c, #a6a6a6);
+  --linha: light-dark(#e2e2e2, #363636);
+  --faixa: light-dark(#ececec, #2c2c2c);
+  --azul: light-dark(#257de0, #338ced);
+  --laranja: light-dark(#f47230, #e76624);
+  --trilho: light-dark(#e4effc, #1f2d3d);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--papel);
+  color: var(--tinta);
+  font:
+    1rem/1.5 'Segoe UI',
+    system-ui,
+    sans-serif;
+}
+
+main {
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: 2.5rem 1.25rem 4rem;
+}
+
+h1 {
+  margin: 0.25rem 0 0.5rem;
+  font-size: clamp(1.75rem, 5vw, 2.75rem);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+section {
+  margin-top: 3rem;
+}
+
+.assunto,
+.nota,
+footer {
+  color: var(--tinta-2);
+}
+
+.assunto {
+  margin: 0;
+}
+
+.nota {
+  max-width: 65ch;
+  margin: 0.25rem 0 0.75rem;
+}
+
+#resumo {
+  max-width: 60ch;
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  margin-top: 1.75rem;
+}
+
+.filtros label {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.875rem;
+  color: var(--tinta-2);
+}
+
+select {
+  min-height: 2.75rem;
+  min-width: 12rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--tinta-2);
+  border-radius: 6px;
+  background: var(--papel);
+  color: var(--tinta);
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--azul);
+  outline-offset: 2px;
+}
+
+.legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin: 0 0 0.5rem;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+}
+
+.legenda li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.chave {
+  width: 1.25rem;
+  height: 0;
+  border-top: 2px solid var(--cor);
+}
+
+.chave.tracejada {
+  border-top-style: dashed;
+}
+
+.chave.area {
+  height: 0.75rem;
+  border: 0;
+  background: var(--cor);
+}
+
+.grafico svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.grafico text {
+  fill: var(--tinta-2);
+  font-size: 12px;
+}
+
+.grafico .rotulo {
+  fill: var(--tinta);
+  font-weight: 600;
+}
+
+.grade {
+  stroke: var(--linha);
+}
+
+.serie {
+  fill: none;
+  stroke: var(--cor);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tracejada {
+  stroke-dasharray: 6 4;
+}
+
+.area {
+  fill: var(--cor);
+}
+
+.ponto {
+  fill: var(--cor);
+  stroke: var(--papel);
+  stroke-width: 2;
+}
+
+.mira {
+  stroke: var(--tinta-2);
+}
+
+#dica {
+  position: fixed;
+  z-index: 1;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--linha);
+  border-radius: 6px;
+  background: var(--papel);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.15);
+  font-size: 0.875rem;
+  pointer-events: none;
+}
+
+#dica p {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+}
+
+#dica .quando {
+  color: var(--tinta-2);
+}
+
+.rolagem {
+  overflow-x: auto;
+}
+
+table {
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+#mapa {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 2px;
+  font-size: 0.8125rem;
+}
+
+#mapa th {
+  padding: 0.15rem 0.4rem;
+  color: var(--tinta-2);
+  font-weight: 400;
+}
+
+#mapa td {
+  min-width: 2.5rem;
+  padding: 0.2rem;
+  text-align: center;
+}
+
+#avaliacao th,
+#avaliacao td {
+  padding: 0.5rem 1.25rem 0.5rem 0;
+  border-bottom: 1px solid var(--linha);
+  text-align: right;
+}
+
+#avaliacao th:first-child {
+  text-align: left;
+  font-weight: 400;
+}
+
+#avaliacao .melhor {
+  font-weight: 700;
+}
+
+#lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#lista li {
+  display: grid;
+  grid-template-columns: 9rem 1fr 4rem;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.4rem 0;
+}
+
+#lista .valor {
+  text-align: right;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.trilho {
+  position: relative;
+  height: 1rem;
+  border-radius: 4px;
+  background: var(--trilho);
+}
+
+.trilho .cheio {
+  height: 100%;
+  border-radius: 0 4px 4px 0;
+  background: var(--azul);
+}
+
+.trilho .antes {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 2px;
+  background: var(--tinta);
+  box-shadow: 0 0 0 1px var(--papel);
+}
+
+footer {
+  margin-top: 4rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--linha);
+  font-size: 0.875rem;
+}
+
+a {
+  color: inherit;
+}
+
+@media (max-width: 36rem) {
+  #lista li {
+    grid-template-columns: 6.5rem 1fr 3.5rem;
+    gap: 0.75rem;
+  }
+
+  .filtros label,
+  select {
+    width: 100%;
+  }
+}

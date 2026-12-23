@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Nível dos reservatórios do Paranaíba</title>
+    <meta
+      name="description"
+      content="Volume dos oito maiores reservatórios da bacia do Paranaíba, comparado com a história desde 2000."
+    />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="estilo.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <p class="assunto">Reservatórios da bacia do Paranaíba</p>
+        <h1 id="titulo">Carregando os dados…</h1>
+        <p id="resumo"></p>
+      </header>
+
+      <form class="filtros">
+        <label
+          >Reservatório
+          <select id="reservatorio"></select
+        ></label>
+        <label
+          >Comparar com
+          <select id="ano"></select
+        ></label>
+      </form>
+
+      <section>
+        <h2>O ano contra a história</h2>
+        <p class="nota">
+          Volume útil, em %. A faixa cinza mostra o que é comum: em oito de cada dez anos, o nível ficou
+          dentro dela.
+        </p>
+        <ul class="legenda" id="legenda-ano"></ul>
+        <div class="grafico" id="grafico-ano"></div>
+      </section>
+
+      <section>
+        <h2>Próximos 90 dias</h2>
+        <p class="nota" id="nota-previsao"></p>
+        <ul class="legenda" id="legenda-previsao"></ul>
+        <div class="grafico" id="grafico-previsao"></div>
+      </section>
+
+      <section>
+        <h2>Média de cada mês desde 2000</h2>
+        <p class="nota">Quanto mais escuro, mais cheio. Volume útil, em %.</p>
+        <div class="rolagem" tabindex="0" role="region" aria-label="Tabela com a média mensal">
+          <table id="mapa"></table>
+        </div>
+      </section>
+
+      <section>
+        <h2>Os oito reservatórios hoje</h2>
+        <p class="nota">Em ordem de tamanho. O traço marca o nível de um ano atrás.</p>
+        <ol id="lista"></ol>
+      </section>
+
+      <section>
+        <h2>Dá para confiar na previsão?</h2>
+        <p class="nota" id="nota-avaliacao"></p>
+        <div class="rolagem" tabindex="0" role="region" aria-label="Erro médio de cada método">
+          <table id="avaliacao"></table>
+        </div>
+      </section>
+
+      <footer>
+        <p id="fonte"></p>
+        <p>Este painel é um estudo. Para decisões, consulte o ONS e a ANA.</p>
+      </footer>
+    </main>
+    <div id="dica" role="status" hidden></div>
+  </body>
+</html>

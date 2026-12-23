@@ -1,0 +1,19 @@
+[project]
+name = "paranaiba"
+version = "1.0.0"
+description = "Nível dos reservatórios da bacia do Paranaíba, com dados abertos do ONS"
+requires-python = ">=3.12"
+dependencies = ["duckdb>=1.4,<2"]
+
+[dependency-groups]
+dev = ["pytest>=9", "ruff>=0.14"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 110
+
+[tool.ruff.lint]
+select = ["F", "E9", "E741", "I", "SIM", "UP", "B"]
