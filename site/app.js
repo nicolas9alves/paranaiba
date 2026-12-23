@@ -6,6 +6,7 @@ const CINZA = 'var(--faixa)';
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 const INICIO_DO_MES = [0, 31, 60, 91, 121, 152, 182, 213, 244, 274, 305, 335, 366];
 const DIAS_ANTES = 120;
+const DIAS_ATE_AVISAR = 7;
 const DIA = 24 * 60 * 60 * 1000;
 const METODOS = {
   persistencia: 'Supor que o nível não muda',
@@ -43,6 +44,8 @@ function mostrarTitulo(r) {
   const { volume } = r.atual;
   $('titulo').textContent = `${r.nome} está com ${porcento(volume)} do volume útil`;
   const frases = [`Medição de ${porExtenso(data(r.atual.data))}.`];
+  if (Date.now() - data(r.atual.data) > DIAS_ATE_AVISAR * DIA)
+    frases.push('Atenção: o painel parou de receber dados novos desde então.');
   if (r.ano_passado != null) {
     const diferenca = Math.round((volume - r.ano_passado) * 10) / 10;
     const texto = Math.abs(diferenca).toLocaleString('pt-BR');
@@ -92,6 +95,8 @@ function interpolar(pontos, campo) {
 }
 
 function mostrarPrevisao(r) {
+  $('previsao').hidden = !r.previsao.length;
+  if (!r.previsao.length) return;
   const hoje = data(r.atual.data);
   const { volume } = r.atual;
   const pontos = [
@@ -177,8 +182,12 @@ function mostrarLista(reservatorios) {
         elemento('span', {}, r.nome),
         trilho,
         elemento('span', { class: 'valor' }, porcento(r.atual.volume)),
+        elemento(
+          'span',
+          { class: 'passado' },
+          r.ano_passado == null ? '' : `antes, ${porcento(r.ano_passado)}`,
+        ),
       );
-      item.title = `Um ano atrás: ${porcento(r.ano_passado)}`;
       return item;
     }),
   );
@@ -226,7 +235,9 @@ function iniciar(dados) {
     const r = atual();
     const anos = Object.keys(r.anos).slice(0, -1).toReversed();
     $('ano').replaceChildren(...anos.map((ano) => elemento('option', {}, ano)));
-    $('ano').value = r.minimo.data.slice(0, 4);
+    // Se o recorde é deste ano, ele não está na lista: compara com o ano passado.
+    const doMinimo = r.minimo.data.slice(0, 4);
+    $('ano').value = anos.includes(doMinimo) ? doMinimo : anos[0];
     mostrarTitulo(r);
     mostrarMapa(r);
     desenhar();

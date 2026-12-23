@@ -7,6 +7,8 @@ import duckdb
 SQL = Path(__file__).parent / "sql"
 BACIA = "PARANAIBA"
 VOLUME_MINIMO = 500  # hm³ de volume útil
+ATRASO_MAXIMO = 10  # dias
+SALTO_MAXIMO = 25  # pontos de um dia para o outro; o maior desde 2000 foi 10
 
 
 class DadosInvalidos(Exception):
@@ -46,6 +48,26 @@ def conferir(conn):
     """).fetchall()
     if buracos:
         raise DadosInvalidos(f"Mais de 5% das leituras descartadas: {buracos}.")
+    parados = conn.execute(
+        """
+        SELECT usina, max(volume.data) AS ultima FROM volume JOIN reservatorio USING (id)
+        GROUP BY usina
+        HAVING ultima < (SELECT max(data) FROM leitura) - $1::INTEGER
+        """,
+        [ATRASO_MAXIMO],
+    ).fetchall()
+    if parados:
+        raise DadosInvalidos(f"Sem leitura recente: {parados}.")
+    saltos = conn.execute(
+        """
+        SELECT usina, data FROM volume JOIN reservatorio USING (id)
+        WINDOW serie AS (PARTITION BY id ORDER BY data)
+        QUALIFY data - lag(data) OVER serie = 1 AND abs(volume_pct - lag(volume_pct) OVER serie) > $1
+        """,
+        [SALTO_MAXIMO],
+    ).fetchall()
+    if saltos:
+        raise DadosInvalidos(f"Salto maior que {SALTO_MAXIMO} pontos em um dia: {saltos[:5]}.")
 
 
 def linhas(conn, sql, parametros=None):

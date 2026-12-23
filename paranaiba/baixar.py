@@ -3,6 +3,7 @@
 import logging
 import os
 import time
+import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
@@ -33,7 +34,8 @@ def arquivos(ano_atual):
 def precisa_baixar(destino, ano_atual, agora):
     if not destino.exists():
         return True
-    muda_sempre = destino.stem.endswith(str(ano_atual)) or destino.suffix == ".csv"
+    # O ano anterior também: as leituras de dezembro ainda são revisadas em janeiro.
+    muda_sempre = destino.stem.endswith((str(ano_atual), str(ano_atual - 1))) or destino.suffix == ".csv"
     return muda_sempre and agora - destino.stat().st_mtime > VALIDADE
 
 
@@ -48,6 +50,8 @@ def baixar(url, destino, ler=ler_url):
         conteudo.startswith(ASSINATURA_PARQUET) and conteudo.endswith(ASSINATURA_PARQUET)
     ):
         raise DownloadInvalido(f"{destino.name} veio incompleto ou não é um Parquet")
+    if destino.suffix == ".csv" and b"res_id" not in conteudo.partition(b"\n")[0]:
+        raise DownloadInvalido(f"{destino.name} não é o cadastro esperado")
     parcial = destino.with_suffix(destino.suffix + ".parcial")
     parcial.write_bytes(conteudo)
     os.replace(parcial, destino)
@@ -60,11 +64,23 @@ def atualizar(pasta, ano_atual=None, ler=ler_url):
     pasta.mkdir(parents=True, exist_ok=True)
     ano_atual = ano_atual or date.today().year
     agora = time.time()
+    do_ano = f"hidrologia_{ano_atual}.parquet"
+
+    def tentar(url, destino):
+        try:
+            baixar(url, destino, ler)
+        except urllib.error.HTTPError as erro:
+            # Nos primeiros dias de janeiro, o arquivo do ano novo pode ainda não existir.
+            if destino.name != do_ano or erro.code not in (403, 404):
+                raise
+            registro.warning("%s ainda não existe no ONS", do_ano)
+            return None
+        return destino.name
+
     faltam = [
         (url, pasta / nome)
         for nome, url in arquivos(ano_atual).items()
         if precisa_baixar(pasta / nome, ano_atual, agora)
     ]
     with ThreadPoolExecutor(max_workers=4) as executor:
-        list(executor.map(lambda item: baixar(*item, ler=ler), faltam))
-    return [destino.name for _, destino in faltam]
+        return [nome for nome in executor.map(lambda item: tentar(*item), faltam) if nome]

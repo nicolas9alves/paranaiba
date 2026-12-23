@@ -7,5 +7,4 @@ SELECT
 FROM volume
 WHERE id = 'PRITUM'
 GROUP BY ano
-ORDER BY volume_pct
-LIMIT 10;
+ORDER BY volume_pct;

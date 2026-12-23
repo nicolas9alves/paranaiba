@@ -21,7 +21,7 @@ uv run python -m paranaiba ver         # abre o painel em http://127.0.0.1:8080
 ONS (Parquet por ano) → dados/brutos → DuckDB → site/dados.json → página
 ```
 
-- `paranaiba/baixar.py`: baixa só o que falta. O ano corrente e o cadastro são renovados, porque o ONS revisa os números.
+- `paranaiba/baixar.py`: baixa só o que falta. O ano corrente, o anterior e o cadastro são renovados, porque o ONS revisa os números.
 - `paranaiba/sql/`: três etapas em SQL. Seleção dos reservatórios, limpeza com o motivo de cada descarte e volume por dia do ano.
 - `paranaiba/previsao.py`: os três métodos e a avaliação deles no passado.
 - `paranaiba/painel.py` e `site/`: um JSON e uma página em JavaScript puro, com gráficos em SVG.
@@ -49,14 +49,15 @@ Erro médio em pontos percentuais do volume útil. A previsão foi refeita a cad
 | Repetir a variação típica da época | 2,1 | **6,5** | **9,7** | **11,9** |
 
 - Para uma semana, basta olhar o ritmo recente. A partir de um mês, a época do ano pesa mais.
-- A faixa de previsão deveria conter o valor real em 80% das vezes. Em 90 dias, conteve 70%: 64% nas previsões feitas até 2017 e 72% de 2018 em diante, quando já havia mais anos de histórico.
+- A faixa de previsão deveria conter o valor real em 80% das vezes. Em 90 dias, conteve 70%: 66% nas previsões feitas até 2017 e 72% de 2018 em diante, quando já havia mais anos de histórico.
 - A variação é medida como parte do espaço livre que encheu, ou da água que saiu. A primeira versão somava pontos percentuais: errava quase o mesmo (12,2 em 90 dias), mas previa 100% com certeza total em reservatório já cheio.
 
 ## Cuidados com os dados
 
 - Só entram reservatórios com pelo menos 500 hm³ de volume útil. Nas usinas pequenas o percentual oscila sem relação com a seca, e o ONS chega a registrar valores como −6.088%.
 - Leituras de antes da usina operar são descartadas. Também saem as abaixo de 0% e as acima de 110%; um pouco acima de 100% é possível em cheia.
-- Se mais de 5% das leituras de um reservatório forem descartadas, ou se o cadastro mudar de formato, o processo para em vez de publicar número errado.
+- O processo para, em vez de publicar número errado, se mais de 5% das leituras de um reservatório forem descartadas, se ele ficar mais de 10 dias sem leitura, se o nível saltar mais de 25 pontos em um dia (o maior salto desde 2000 foi de 10) ou se o cadastro mudar de formato.
+- Se os dados pararem de chegar, a página avisa. O GitHub desliga as tarefas agendadas de um repositório parado há 60 dias; para religar, rode o fluxo `Painel` na aba Actions.
 
 ## Testes
 
@@ -64,7 +65,7 @@ Erro médio em pontos percentuais do volume útil. A previsão foi refeita a cad
 uv run pytest
 ```
 
-São 54 testes, com dados inventados e sem internet. Eles conferem os descartes, o ano bissexto, o download interrompido e que a previsão não usa dados do futuro.
+São 61 testes, com dados inventados e sem internet. Eles conferem os descartes, o ano bissexto, o download interrompido e que a previsão não usa dados do futuro.
 
 ## Limitações
 

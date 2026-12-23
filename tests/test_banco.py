@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, timedelta
 
 import pytest
 from conftest import CADASTRO, gravar_medicoes
@@ -50,3 +50,27 @@ def test_para_quando_ha_descarte_demais(pasta):
     gravar_medicoes(pasta / "hidrologia_2013.parquet", ruins)
     with pytest.raises(banco.DadosInvalidos, match="Mais de 5%"):
         banco.montar(pasta)
+
+
+def test_para_quando_as_leituras_recentes_somem(pasta):
+    vazias = [("GRANDE", date(2012, 7, 1) + timedelta(days=i), None) for i in range(11)]
+    gravar_medicoes(pasta / "hidrologia_2012.parquet", vazias)
+    with pytest.raises(banco.DadosInvalidos, match="Sem leitura recente"):
+        banco.montar(pasta)
+
+
+def test_para_quando_a_escala_muda(pasta):
+    gravar_medicoes(pasta / "hidrologia_2012.parquet", [("GRANDE", date(2012, 7, 1), 0.8)])
+    with pytest.raises(banco.DadosInvalidos, match="Salto maior"):
+        banco.montar(pasta)
+
+
+def test_recuperacao_conta_a_seca_longa_uma_vez(tmp_path):
+    (tmp_path / "reservatorios.csv").write_text(CADASTRO, encoding="utf-8")
+    niveis = [60] * 10 + [45] * 400 + [30] * 10 + [45] * 400 + [60] * 10 + [40] * 40
+    inicio = date(2002, 1, 1)
+    leituras = [("GRANDE", inicio + timedelta(days=i), nivel) for i, nivel in enumerate(niveis)]
+    gravar_medicoes(tmp_path / "hidrologia_2002.parquet", leituras)
+    sql = (banco.SQL.parent.parent / "consultas" / "recuperacao.sql").read_text(encoding="utf-8")
+    with banco.montar(tmp_path) as conn:
+        assert conn.execute(sql).fetchall() == [("SERRA DO TESTE", 1, 410, 410, True)]

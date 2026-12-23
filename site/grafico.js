@@ -131,13 +131,16 @@ export function linhas(caixa, { series, faixa, marcas, titulo, descricao }) {
     dica.hidden = true;
   }
 
-  desenho.addEventListener('pointermove', (evento) => {
+  function seguir(evento) {
     const caixaSvg = desenho.getBoundingClientRect();
     const px = ((evento.clientX - caixaSvg.left) / caixaSvg.width) * largura;
     const fracao = (px - MARGEM.esquerda) / (direita - MARGEM.esquerda);
     apontar(Math.round(fracao * (total - 1)), evento);
-  });
-  desenho.addEventListener('pointerleave', esconder);
+  }
+  desenho.addEventListener('pointermove', seguir);
+  desenho.addEventListener('pointerdown', seguir);
+  // No toque, levantar o dedo também dispara pointerleave; a dica fica até tocar em outro lugar.
+  desenho.addEventListener('pointerleave', (evento) => evento.pointerType === 'mouse' && esconder());
   desenho.addEventListener('blur', esconder);
   desenho.addEventListener('keydown', (evento) => {
     const passo = { ArrowLeft: -1, ArrowRight: 1, PageUp: -30, PageDown: 30 }[evento.key];
